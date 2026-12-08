@@ -1,0 +1,36 @@
+# Local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Credentials, browser state, local configuration
+.env
+.env.*
+*.pem
+*.key
+*cookie*
+*Cookie*
+*profile*
+*Profile*
+*.log
+# Generated lessons/media and third-party local runtime
+output/
+outputs/
+tmp/
+temp/
+artifacts/
+lib/
+gsap.min.js
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.mov
+*.wav
+*.mp3

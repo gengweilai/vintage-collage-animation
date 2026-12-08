@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>复古摄影拼贴教学动画</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#141b20;font-family:"Microsoft YaHei","微软雅黑"}body{display:flex;align-items:center;justify-content:center}#stage{position:relative;flex:none;width:1920px;height:1080px;overflow:hidden;transform-origin:center;background:#18324a}.scene,.camera{position:absolute;inset:0;overflow:hidden}.scene{visibility:hidden}.scene.active{visibility:visible}.background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.photo{position:absolute;height:auto;object-fit:contain;transform-origin:50% 65%;pointer-events:none}.card{position:absolute;padding:25px 32px;background:#f2e5c9;color:#1f1c18;box-shadow:5px 9px 6px #11192344;font:32px/1.4 STKaiti,"华文楷体";clip-path:polygon(1% 3%,98% 0,100% 95%,2% 100%);white-space:pre-line;transform-origin:center}.card.heading{font-family:SimHei,"黑体"}.card.stamp{background:transparent;color:#c63b2d;box-shadow:none;border:6px double #c63b2d;border-radius:50%;clip-path:none;text-align:center;font-family:SimHei,"黑体"}.route{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;overflow:visible}#shade{position:absolute;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 45%,transparent 45%,#0b18252b 100%);pointer-events:none}#subtitle{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);z-index:90;max-width:1800px;padding:22px 35px;color:#fff4dc;background:#1f1c18e6;border:1px solid #f2e5c944;border-radius:55px;box-shadow:4px 8px 14px #0004;font:29px/1.45 "Microsoft YaHei","微软雅黑";white-space:nowrap}#subtitle::before{content:'';display:inline-block;vertical-align:-4px;width:6px;height:25px;background:#d4a24c;margin-right:19px;border-radius:3px}#controls{position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:12px;padding:10px 15px;border-radius:32px;background:#1f1c18f0;color:#f2e5c9;border:1px solid #c7a57477;white-space:nowrap;font-size:14px}button,input{font-family:"Microsoft YaHei","微软雅黑"}button{border:0;border-radius:25px;background:#f2e5c9;color:#1f1c18;padding:7px 13px;cursor:pointer}input{width:230px;accent-color:#c63b2d}#error{display:none;position:absolute;inset:100px;z-index:99;background:#f2e5c9;color:#1f1c18;padding:60px;font:32px/1.6 "Microsoft YaHei","微软雅黑";white-space:pre-wrap}.export{display:block;width:1920px;height:1080px}.export #stage{transform:none!important}.export #controls{display:none}
+</style>
+</head>
+<body>
+<div id="controls"><button id="replay">重播</button><button id="play">暂停</button><input id="scrub" aria-label="播放进度" type="range" min="0" max="15" step="0.01" value="0"><span id="time">0.00 / 15.00 秒</span><span id="jumps"></span></div>
+<div id="stage"><!-- Photographic scene layers are populated from COURSE. No SVG subject artwork. --><div id="shade"></div><div id="subtitle"></div><div id="error"></div></div>
+<script src="./lib/gsap.min.js"></script>
+<script>
+'use strict';
+/* COURSE_CONFIG_START */
+// Replace through scripts/create_project.py --storyboard. Every non-empty image path is local.
+const COURSE = {
+  title: '', duration: 15, fps: 12, hold: .8,
+  scenes: [
+    {start:0,end:3.8,label:'第一幕',caption:'',background:'',elements:[],cards:[],routes:[]},
+    {start:3.8,end:7.8,label:'第二幕',caption:'',background:'',elements:[],cards:[],routes:[]},
+    {start:7.8,end:11.5,label:'第三幕',caption:'',background:'',elements:[],cards:[],routes:[]},
+    {start:11.5,end:15,label:'第四幕',caption:'',background:'',elements:[],cards:[],routes:[]}
+  ]
+};
+/* COURSE_CONFIG_END */
+const $=id=>document.getElementById(id),stage=$('stage');
+const clamp=v=>Math.max(0,Math.min(1,v));
+function localAsset(src){if(typeof src!=='string'||!src||/^(?:[a-z][a-z\d+.-]*:|[\/\\])/i.test(src)||src.split(/[\/\\]/).includes('..'))throw Error('图片必须是项目内相对路径');return src;}
+function fail(error){$('error').style.display='block';$('error').textContent='未能准备离线动画：\n'+error.message;}
+function fit(){if(!document.body.classList.contains('export'))stage.style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;}
+document.body.classList.toggle('export',new URLSearchParams(location.search).get('export')==='1');addEventListener('resize',fit);fit();
+window.__ready=(async()=>{
+ try{
+  if(!window.gsap)throw Error('缺少本地 lib/gsap.min.js。请先使用初始化脚本准备成片目录。');
+  if(!COURSE.title||COURSE.scenes.length!==4||!COURSE.scenes.every(s=>s.background&&s.caption&&s.elements.length))throw Error('请填写课题、四幕背景、字幕和真实PNG主体；不使用矢量占位替代。');
+  document.title=COURSE.title;$('scrub').max=COURSE.duration;
+  const records=[],images=[];
+  function picture(src,parent,className){const img=document.createElement('img');img.src=localAsset(src);img.className=className;img.alt='';parent.appendChild(img);images.push(img);return img;}
+  function layout(node,item){node.style.left=(item.x||0)+'px';node.style.top=(item.y||0)+'px';if(item.width)node.style.width=item.width+'px';if(item.height)node.style.height=item.height+'px';node.style.zIndex=item.z||1;}
+  const SVG='http://www.w3.org/2000/svg';
+  function svgNode(tag,attributes,parent){const n=document.createElementNS(SVG,tag);for(const [key,value]of Object.entries(attributes))n.setAttribute(key,value);parent.appendChild(n);return n;}
+  COURSE.scenes.forEach((s,i)=>{
+   const section=document.createElement('section');section.className='scene';section.dataset.scene=String(i);stage.insertBefore(section,$('shade'));
+   const camera=document.createElement('div');camera.className='camera';section.appendChild(camera);picture(s.background,camera,'background');
+   const photos=s.elements.map(item=>{const node=picture(item.src,camera,'photo');layout(node,item);return {node,item};});
+   const cards=(s.cards||[]).map(item=>{const node=document.createElement('div');node.className='card '+(item.kind==='heading'?'heading':item.kind==='stamp'?'stamp':'');node.textContent=item.text||'';layout(node,item);if(item.fontSize)node.style.fontSize=item.fontSize+'px';if(item.texture){const texture=new Image();texture.src=localAsset(item.texture);images.push(texture);node.style.backgroundImage=`url("${texture.src}")`;}node.style.backgroundSize='100% 100%';camera.appendChild(node);return {node,item};});
+   // SVG is used solely for semantic routes, reveal masks and optional seals.
+   const routes=(s.routes||[]).map((item,j)=>{
+    const svg=svgNode('svg',{viewBox:'0 0 1920 1080',class:'route'},camera);svg.style.zIndex=item.z||12;
+    const defs=svgNode('defs',{},svg),mask=svgNode('mask',{id:`reveal-${i}-${j}`},defs);
+    const reveal=svgNode('path',{d:item.d,fill:'none',stroke:'white','stroke-width':18,'stroke-linecap':'round'},mask);
+    const path=svgNode('path',{d:item.d,fill:'none',stroke:'#c63b2d','stroke-width':8,'stroke-linecap':'round','stroke-dasharray':item.dashed===false?'none':'17 12',mask:`url(#reveal-${i}-${j})`},svg);
+    const length=path.getTotalLength();reveal.style.strokeDasharray=String(length);
+    const gold=svgNode('path',{d:item.d,fill:'none',stroke:'#ffe1a0','stroke-width':4,'stroke-linecap':'round'},svg);gold.style.strokeDasharray=String(length);
+    return {item,path,reveal,gold,length};
+   });
+   records.push({section,camera,photos,cards,routes,scene:s});
+   const button=document.createElement('button');button.textContent=s.label||`第${i+1}幕`;button.onclick=()=>{tl.pause().time(Math.min(s.end-.05,s.start+.65));$('play').textContent='播放';};$('jumps').appendChild(button);
+  });
+  const back=gsap.parseEase('back.out(1.65)');
+  function motion(node,item,u,routes=[]){
+   const frame=Math.floor(Math.max(0,u)*COURSE.fps+1e-7)/COURSE.fps;
+   const p=clamp((u-(item.delay||0))/(item.enterDuration||.7)),arrival=back(p),from=item.enterFrom||[0,80,.9,0];
+   let x=from[0]*(1-arrival)+(item.driftX||0)*Math.max(0,frame);
+   let y=from[1]*(1-arrival)+Math.sin(frame*3.1+(item.phase||0))*(item.bob||0);
+   const scale=1+(from[2]-1)*(1-arrival),rotation=(item.rotation||0)+from[3]*(1-arrival)+Math.sin(frame*3.8+(item.phase||0))*(item.sway||0);
+   if(item.followRoute){const follow=item.followRoute,route=routes[follow.index||0];if(!route)throw Error('followRoute index不存在');const progress=clamp((u-(route.item.delay||.3))/(route.item.duration||2.6));const point=route.path.getPointAtLength(route.length*progress);x+=point.x-(item.x||0)+(follow.offsetX||0);y+=point.y-(item.y||0)+(follow.offsetY||0);}
+   node.style.transform=`translate(${x}px,${y}px) rotate(${rotation}deg) scale(${scale})`;node.style.opacity=String(clamp((u-(item.delay||0))/.15));
+  }
+  function render(seconds){
+   const time=Math.max(0,Math.min(COURSE.duration,seconds));
+   // Quantize art time at the final hold boundary; the UI clock continues to the exact duration.
+   const end=COURSE.duration-COURSE.hold,art=time>=end-1e-7?end:time;
+   const index=COURSE.scenes.findIndex(s=>time<s.end-1e-7),active=index<0?3:index;
+   $('subtitle').textContent=COURSE.scenes[active].caption;$('scrub').value=time;$('time').textContent=time.toFixed(2)+' / '+COURSE.duration.toFixed(2)+' 秒';
+   // Recompute hidden scenes too. Never rely on an onStart/onComplete to restore artwork.
+   for(const record of records){const {section,camera,scene,photos,cards,routes}=record,u=art-scene.start;section.classList.toggle('active',records.indexOf(record)===active);
+    const zoom=1+(scene.zoom||0)*clamp(u/(scene.end-scene.start));const shakeAt=scene.shakeAt,shakeTime=u-shakeAt;const shake=shakeAt!=null&&shakeTime>=0&&shakeTime<.3?Math.sin(Math.floor(shakeTime*30)*2.4)*5*(1-shakeTime/.3):0;camera.style.transform=`translate(${shake}px,${shake*.5}px) scale(${zoom})`;
+    photos.forEach(({node,item})=>motion(node,item,u,routes));cards.forEach(({node,item})=>motion(node,item,u));
+    for(const route of routes){const p=clamp((u-(route.item.delay||.3))/(route.item.duration||2.6));route.reveal.style.strokeDashoffset=String(route.length*(1-p));const glow=route.item.glowAt;route.gold.style.strokeDashoffset=String(route.length*(1-(glow==null?0:clamp((u-glow)/.7))));}
+   }
+  }
+  // The setter runs even under seek(t, true), which intentionally suppresses event callbacks.
+  const clock={_time:0,get time(){return this._time},set time(value){this._time=value;render(value);}};
+  const tl=gsap.timeline({paused:true});tl.to(clock,{time:COURSE.duration,duration:COURSE.duration,ease:'none'},0);
+  window.__timelines=window.__timelines||{};window.__timelines.course=tl;
+  $('scrub').oninput=e=>{tl.pause().time(+e.target.value);$('play').textContent='播放';};$('replay').onclick=()=>{tl.restart();$('play').textContent='暂停';};$('play').onclick=()=>{if(tl.time()===COURSE.duration)tl.restart();else tl.paused(!tl.paused());$('play').textContent=tl.paused()?'播放':'暂停';};tl.eventCallback('onComplete',()=>{$('play').textContent='播放';});
+  render(0);await Promise.all(images.map(img=>img.decode()));await document.fonts.ready;tl.play(0);return true;
+ }catch(error){fail(error);throw error;}
+})();
+</script>
+</body></html>

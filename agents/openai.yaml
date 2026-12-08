@@ -1,0 +1,4 @@
+interface:
+  display_name: "复古摄影拼贴教学动画"
+  short_description: "用真实摄影与古版画素材，生成带手剪白边和定格微动的离线教学动画"
+  default_prompt: "使用 $vintage-collage-animation，把我的教学课题做成四幕复古摄影拼贴动画，先分镜、生图、抠图，再制作并核验离线HTML。"

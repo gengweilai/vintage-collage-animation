@@ -1,0 +1,40 @@
+{
+  "title": "蒲公英：种子的旅行",
+  "duration": 15,
+  "fps": 12,
+  "hold": 0.8,
+  "scenes": [
+    {
+      "start": 0, "end": 3.8, "label": "第一幕",
+      "caption": "成熟的蒲公英结出种子，每粒种子都连着轻盈的冠毛。",
+      "background": "assets/bg_scene_1.jpg",
+      "elements": [{"src": "assets/el_subject_1.png", "x": 420, "y": 280, "width": 950, "z": 5, "enterFrom": [-1000, 0, 1, -5], "bob": 6, "sway": 1.2}],
+      "cards": [{"text": "种子的旅行", "kind": "heading", "x": 100, "y": 65, "width": 1100, "fontSize": 70, "z": 15, "rotation": -2}],
+      "routes": []
+    },
+    {
+      "start": 3.8, "end": 7.8, "label": "第二幕",
+      "caption": "风吹来，轻小的种子借助冠毛离开母株，随风飘散。",
+      "background": "assets/bg_scene_2.jpg",
+      "elements": [{"src": "assets/el_subject_2.png", "x": 0, "y": 0, "width": 280, "z": 8, "enterFrom": [0, 0, 1, 0], "followRoute": {"index": 0, "offsetX": -140, "offsetY": -160}, "sway": 2}],
+      "cards": [{"text": "冠毛帮助种子借风传播", "kind": "heading", "x": 100, "y": 65, "width": 1280, "fontSize": 58, "z": 15}],
+      "routes": [{"d": "M380 720 C740 360 1120 820 1560 380", "delay": 0.4, "duration": 2.8, "z": 6}]
+    },
+    {
+      "start": 7.8, "end": 11.5, "label": "第三幕",
+      "caption": "落到适宜的环境中，种子获得水分和温度，开始萌发。",
+      "background": "assets/bg_scene_3.jpg", "zoom": 0.025, "shakeAt": 1,
+      "elements": [{"src": "assets/el_subject_3.png", "x": 520, "y": 280, "width": 860, "z": 8, "enterFrom": [0, 300, 0.8, 0], "bob": 3}],
+      "cards": [{"text": "新的生命，开始生长", "kind": "heading", "x": 100, "y": 65, "width": 1200, "fontSize": 60, "z": 15}],
+      "routes": []
+    },
+    {
+      "start": 11.5, "end": 15, "label": "第四幕",
+      "caption": "轻小的种子和蓬松的冠毛，让蒲公英能够借风传播。",
+      "background": "assets/bg_scene_4.jpg",
+      "elements": [{"src": "assets/el_subject_4.png", "x": 590, "y": 250, "width": 740, "z": 8, "enterFrom": [0, 700, 0.8, -6]}],
+      "cards": [{"text": "结构，帮助种子传播", "kind": "heading", "x": 150, "y": 65, "width": 1500, "fontSize": 66, "z": 15}],
+      "routes": [{"d": "M600 600 C700 360 1190 360 1330 580 C1450 800 580 850 600 600Z", "delay": 0.4, "duration": 1.5, "glowAt": 1.7, "dashed": false, "z": 10}]
+    }
+  ]
+}
