@@ -19,6 +19,7 @@ Thumbs.db
 *Profile*
 *.log
 # Generated lessons/media and third-party local runtime
+work/
 output/
 outputs/
 tmp/
